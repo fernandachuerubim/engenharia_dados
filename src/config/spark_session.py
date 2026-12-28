@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -8,7 +9,6 @@ from pyspark.sql import SparkSession
 from sqlalchemy.engine import make_url
 
 load_dotenv()
-
 
 def _get_database_url():
     database_url = os.getenv("DATABASE_URL")
@@ -79,10 +79,13 @@ def _get_database_url():
     return database_url
 
 def create_spark_session():
+    python_executable = sys.executable
+    os.environ["PYSPARK_PYTHON"] = python_executable
+    os.environ["PYSPARK_DRIVER_PYTHON"] = python_executable
 
     spark = (
         SparkSession.builder
-        .appName("Olist-Bronze-to-silver")
+        .appName("Olist-Data-Pipeline")
         .master("local[*]")
         .config(
             "spark.jars.packages",
